@@ -144,7 +144,13 @@ jobs:
       - name: Install Go tip
         if: matrix.go-version == 'tip'
         run: |
-          unzip go.zip -d $HOME/sdk
+          mkdir -p "$HOME/sdk"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # unzip is not shipped on Windows runners; the system bsdtar reads zip archives
+            /c/Windows/System32/tar.exe -xf go.zip -C "$HOME/sdk"
+          else
+            unzip -q go.zip -d "$HOME/sdk"
+          fi
           echo "GOROOT=$HOME/sdk/gotip" >> "$GITHUB_ENV"
           echo "GOPATH=$HOME/go" >> "$GITHUB_ENV"
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
