@@ -1,10 +1,6 @@
-# Exercises the composite actions under .github/actions/ from the local
-# checkout (via `./` paths) on every push/PR to k6-ci, so action changes
+# Exercises the composite actions under .github/actions/ at the running
+# commit (via `$/` paths) on every push/PR to k6-ci, so action changes
 # are validated before merge.
-#
-# all.yml uses `grafana/k6-ci/.github/actions/...@main` and therefore runs
-# the merged version, not the PR's. This workflow fills that gap.
-# See AGENTS.md ("Self-CI gap on action changes").
 
 name: Self test
 on:
@@ -25,13 +21,9 @@ jobs:
     outputs:
       go_current: ${{ steps.go_versions.outputs.current }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
-        with:
-          persist-credentials: false
       - name: Resolve Go versions
         id: go_versions
-        uses: ./.github/actions/go-versions
+        uses: $/.github/actions/go-versions
 
   deps:
     needs: configure
@@ -47,7 +39,7 @@ jobs:
           go-version: ${{ needs.configure.outputs.go_current }}
           cache: false # against cache-poisoning
           check-latest: true
-      - uses: ./.github/actions/deps
+      - uses: $/.github/actions/deps
 
   lint:
     needs: configure
@@ -66,4 +58,4 @@ jobs:
           check-latest: true
       # No `ref` input — the action falls back to the in-tree .golangci.yml,
       # which on this PR is exactly the file we want to lint with.
-      - uses: ./.github/actions/lint
+      - uses: $/.github/actions/lint
