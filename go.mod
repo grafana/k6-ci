@@ -2,7 +2,7 @@ module github.com/grafana/k6-ci
 
 go 1.26.0
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require go.k6.io/k6/v2 v2.4.0
 
